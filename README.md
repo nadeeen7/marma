@@ -108,8 +108,6 @@ flowchart LR
 ### Target Detail & Security Scorecard
 ![Target Detail & Security Scorecard](docs/screenshots/target-scorecard.png)
 
-### Scan Detail & Attack Chain Graph
-![Scan Detail & Attack Chain Graph](docs/screenshots/scan-attack-chain.png)
 
 ### Finding Detail, AI Explanation & Fix Patch
 ![Finding Detail, AI Explanation & Fix Patch](docs/screenshots/finding-detail.png)
