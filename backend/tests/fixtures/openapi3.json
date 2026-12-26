@@ -1,0 +1,96 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Marma Fixture API",
+    "version": "1.0.0"
+  },
+  "servers": [
+    { "url": "https://api.example.test/v1" }
+  ],
+  "security": [
+    { "bearerAuth": [] }
+  ],
+  "paths": {
+    "/health": {
+      "get": {
+        "summary": "Public health check",
+        "security": [],
+        "tags": ["system"],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": { "type": "object", "properties": { "status": { "type": "string" } } }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/users/{user_id}": {
+      "parameters": [
+        { "$ref": "#/components/parameters/UserIdParam" }
+      ],
+      "get": {
+        "summary": "Get user profile",
+        "tags": ["users"],
+        "parameters": [
+          { "name": "expand", "in": "query", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "User",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/User" }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "summary": "Update user profile",
+        "tags": ["users"],
+        "security": [{ "apiKeyAuth": [] }],
+        "requestBody": { "$ref": "#/components/requestBodies/UserUpdateBody" },
+        "responses": {
+          "200": { "description": "Updated" }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": { "type": "http", "scheme": "bearer" },
+      "apiKeyAuth": { "type": "apiKey", "in": "header", "name": "X-API-Key" }
+    },
+    "parameters": {
+      "UserIdParam": {
+        "name": "user_id",
+        "in": "path",
+        "required": true,
+        "schema": { "type": "integer" }
+      }
+    },
+    "schemas": {
+      "User": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer" },
+          "email": { "type": "string" }
+        }
+      }
+    },
+    "requestBodies": {
+      "UserUpdateBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/User" }
+          }
+        }
+      }
+    }
+  }
+}

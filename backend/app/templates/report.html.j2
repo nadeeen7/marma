@@ -1,0 +1,845 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Marma VAPT Assessment Report &mdash; {{ target.name }}</title>
+    <style>
+      @page {
+        size: A4;
+        margin: 22mm 16mm 20mm 16mm;
+        @top-left {
+          content: "MARMA — Beyond Every Endpoint";
+          font-size: 8.5px;
+          color: #5a5953;
+          border-bottom: 0.5pt solid #d9d6cc;
+          padding-bottom: 4pt;
+        }
+        @top-right {
+          content: "{{ target.name }}";
+          font-size: 8.5px;
+          color: #5a5953;
+          border-bottom: 0.5pt solid #d9d6cc;
+          padding-bottom: 4pt;
+        }
+        @bottom-left {
+          content: "{{ classification }} · {{ generated_at[:10] }}";
+          font-size: 8.5px;
+          color: #5a5953;
+          border-top: 0.5pt solid #d9d6cc;
+          padding-top: 4pt;
+        }
+        @bottom-right {
+          content: "Page " counter(page) " of " counter(pages);
+          font-size: 8.5px;
+          color: #151515;
+          border-top: 0.5pt solid #d9d6cc;
+          padding-top: 4pt;
+        }
+      }
+      @page :first {
+        margin: 18mm 18mm;
+        @top-left { content: none; }
+        @top-right { content: none; }
+        @bottom-left { content: none; }
+        @bottom-right { content: none; }
+      }
+
+      * { box-sizing: border-box; }
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        color: #151515;
+        font-size: 11px;
+        line-height: 1.55;
+        margin: 0;
+        padding: 0;
+        background: #ffffff;
+      }
+      h1, h2, h3, h4 {
+        color: #151515;
+        margin-top: 0;
+        page-break-after: avoid;
+      }
+      h2.sec-title {
+        font-size: 15px;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+        border-bottom: 2px solid #5c6843;
+        padding-bottom: 6px;
+        margin: 24px 0 12px;
+        color: #151515;
+      }
+      h2.sec-title .sec-num {
+        color: #9a5b3a;
+        margin-right: 6px;
+      }
+      h3 {
+        font-size: 12.5px;
+        font-weight: 700;
+        margin: 14px 0 6px;
+      }
+      .pre-line {
+        white-space: pre-line;
+      }
+      p { margin: 0 0 8px; }
+      ul, ol { margin: 4px 0 10px 18px; padding: 0; }
+      li { margin-bottom: 3px; }
+      .mono {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        font-size: 10px;
+      }
+      .muted { color: #5a5953; }
+      .page-break { page-break-before: always; }
+      .avoid-break { page-break-inside: avoid; }
+
+      /* Cover Page */
+      .cover {
+        border: 1px solid #d9d6cc;
+        border-top: 6px solid #5c6843;
+        background: #faf9f6;
+        padding: 36px 32px;
+        min-height: 230mm;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+      .cover-logo {
+        width: 96px;
+        height: 96px;
+        object-fit: contain;
+        border-radius: 8px;
+        border: 1px solid #d9d6cc;
+        margin-bottom: 18px;
+      }
+      .cover-kicker {
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: #9a5b3a;
+        margin-bottom: 6px;
+      }
+      .cover-title {
+        font-size: 26px;
+        font-weight: 800;
+        line-height: 1.2;
+        margin-bottom: 8px;
+      }
+      .cover-tagline {
+        font-size: 12px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: #5a5953;
+        margin-bottom: 28px;
+      }
+      .cover-meta {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 24px;
+      }
+      .cover-meta th, .cover-meta td {
+        border: 1px solid #d9d6cc;
+        padding: 8px 12px;
+        text-align: left;
+      }
+      .cover-meta th {
+        width: 30%;
+        background: #f0eee7;
+        font-size: 10px;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: #46453f;
+      }
+      .cover-footer {
+        border-top: 1px solid #d9d6cc;
+        padding-top: 12px;
+        font-size: 10px;
+        color: #5a5953;
+      }
+
+      /* Table of Contents */
+      .toc-list {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+      .toc-list li {
+        border-bottom: 1px dotted #d9d6cc;
+        padding: 4px 0;
+      }
+      .toc-list a {
+        color: #151515;
+        text-decoration: none;
+        display: flex;
+        justify-content: space-between;
+      }
+      .toc-list a::after {
+        content: target-counter(attr(href), page);
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        color: #5a5953;
+      }
+
+      /* Cards & Tables */
+      .kpi-row {
+        display: table;
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 8px 0;
+        margin: 10px -8px 14px;
+      }
+      .kpi-card {
+        display: table-cell;
+        border: 1px solid #d9d6cc;
+        background: #faf9f6;
+        border-radius: 6px;
+        padding: 10px;
+        text-align: center;
+        width: 16.6%;
+      }
+      .kpi-label {
+        font-size: 9px;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: #5a5953;
+      }
+      .kpi-value {
+        font-size: 18px;
+        font-weight: 700;
+        margin-top: 2px;
+      }
+      table.data {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 8px 0 14px;
+      }
+      table.data th, table.data td {
+        border: 1px solid #d9d6cc;
+        padding: 7px 10px;
+        text-align: left;
+        vertical-align: top;
+      }
+      table.data th.num, table.data td.num {
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+      }
+      table.data th {
+        background: #f0eee7;
+        font-size: 9.5px;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: #3a3934;
+      }
+
+      /* Badges */
+      .badge {
+        display: inline-block;
+        padding: 2px 7px;
+        border-radius: 4px;
+        font-size: 9.5px;
+        font-weight: 700;
+        text-transform: uppercase;
+      }
+      .sev-critical { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+      .sev-high { background: #ffedd5; color: #9a3412; border: 1px solid #fdba74; }
+      .sev-medium { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
+      .sev-low { background: #eef2e6; color: #3f4a2b; border: 1px solid #b8c2a0; }
+      .sev-info { background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
+
+      .callout {
+        border: 1px solid #d9d6cc;
+        border-left: 4px solid #9a5b3a;
+        background: #faf9f6;
+        padding: 10px 12px;
+        margin: 10px 0 14px;
+      }
+
+      /* Findings */
+      .finding-card {
+        border: 1px solid #cfccc2;
+        border-radius: 6px;
+        padding: 14px;
+        margin-bottom: 16px;
+        background: #ffffff;
+        page-break-inside: avoid;
+      }
+      .finding-head {
+        border-bottom: 1px solid #e5e2d9;
+        padding-bottom: 8px;
+        margin-bottom: 10px;
+      }
+      pre {
+        background: #151515;
+        color: #f0f0ec;
+        padding: 9px 11px;
+        border-radius: 4px;
+        white-space: pre-wrap;
+        word-break: break-word;
+        font-size: 9.5px;
+        margin: 4px 0 8px;
+      }
+      .bar-track {
+        background: #ebe9e2;
+        height: 11px;
+        border-radius: 3px;
+        overflow: hidden;
+      }
+      .bar-fill { height: 11px; }
+    </style>
+  </head>
+  <body>
+    <!-- 1. COVER PAGE -->
+    <div id="sec-1" class="cover">
+      <div>
+        {% if wordmark_data_uri %}
+        <img src="{{ wordmark_data_uri }}" alt="MARMA — Beyond Every Endpoint" class="cover-logo" />
+        {% endif %}
+        <div class="cover-kicker">API Security Assessment Report</div>
+        <h1 class="cover-title">{{ target.name }}</h1>
+        <div class="cover-tagline">Marma &middot; Beyond Every Endpoint</div>
+
+        <table class="cover-meta">
+          <tr>
+            <th>Target Base URL</th>
+            <td class="mono">{{ target.base_url }}</td>
+          </tr>
+          <tr>
+            <th>Assessment Date Range</th>
+            <td>
+              {{ scan.started_at or "N/A" }} &rarr; {{ scan.finished_at or "In progress / N/A" }}
+            </td>
+          </tr>
+          <tr>
+            <th>Scan ID</th>
+            <td class="mono">{{ scan.id }}</td>
+          </tr>
+          <tr>
+            <th>Report Version</th>
+            <td>{{ report_version }}</td>
+          </tr>
+          <tr>
+            <th>Classification</th>
+            <td><strong>{{ classification }}</strong></td>
+          </tr>
+          <tr>
+            <th>Generated At (UTC)</th>
+            <td>{{ generated_at }}</td>
+          </tr>
+        </table>
+      </div>
+
+      <div class="cover-footer">
+        Prepared by <strong>Marma Automated Assessment</strong>.
+        {% if aggressive_redaction %}Aggressive export redaction is enabled for tokens and PII.{% endif %}
+      </div>
+    </div>
+
+    <!-- 2. DOCUMENT CONTROL & TABLE OF CONTENTS -->
+    <div class="page-break"></div>
+    <section id="sec-2" class="avoid-break">
+      <h2 class="sec-title"><span class="sec-num">2.</span>Document Control and Version History</h2>
+      <table class="data">
+        <thead>
+          <tr>
+            <th>Version</th>
+            <th>Date (UTC)</th>
+            <th>Author</th>
+            <th>Change Description</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="mono">{{ report_version }}</td>
+            <td>{{ generated_at[:10] }}</td>
+            <td>Marma Automated Assessment</td>
+            <td>1.0 &mdash; Initial Report</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="toc" class="avoid-break">
+      <h2 class="sec-title">Table of Contents</h2>
+      <ul class="toc-list">
+        <li><a href="#sec-3">3. Executive Summary</a></li>
+        <li><a href="#sec-4">4. Assessment Scope and Objectives</a></li>
+        <li><a href="#sec-5">5. Assessment Methodology</a></li>
+        <li><a href="#sec-6">6. Assessment Summary and Security Posture</a></li>
+        <li><a href="#sec-7">7. Risk Rating Methodology</a></li>
+        <li><a href="#sec-8">8. Detailed Vulnerability Findings</a></li>
+        <li><a href="#sec-9">9. Business and Technical Impact Analysis</a></li>
+        <li><a href="#sec-10">10. Remediation Recommendations</a></li>
+        <li><a href="#sec-11">11. Remediation Priority Matrix</a></li>
+        <li><a href="#sec-12">12. Retest and Validation Status</a></li>
+        <li><a href="#sec-13">13. Conclusion</a></li>
+        <li><a href="#sec-14">14. Assessment Limitations and Assumptions</a></li>
+        <li><a href="#sec-15">15. Technical Appendix and Evidence References</a></li>
+      </ul>
+    </section>
+
+    <!-- 3. EXECUTIVE SUMMARY -->
+    <section id="sec-3">
+      <h2 class="sec-title"><span class="sec-num">3.</span>Executive Summary</h2>
+      <div class="callout">
+        <strong>Overall Risk Posture:</strong> Grade <strong>{{ scorecard.grade }}</strong> ({{ scorecard.score }}/100)
+        with {{ scorecard.open_findings }} open finding(s).
+        {% if scorecard.grade_cap.applied %}
+          Grade capped at <strong>{{ scorecard.grade_cap.maximum_grade }}</strong> ({{ scorecard.grade_cap.reason }}).
+        {% endif %}
+      </div>
+      <p>{{ executive_biggest_risk }}</p>
+
+      <div class="kpi-row">
+        <div class="kpi-card">
+          <div class="kpi-label">Grade</div>
+          <div class="kpi-value">{{ scorecard.grade }}</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Critical</div>
+          <div class="kpi-value" style="color:#991b1b">{{ severity_counts.critical }}</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">High</div>
+          <div class="kpi-value" style="color:#9a3412">{{ severity_counts.high }}</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Medium</div>
+          <div class="kpi-value" style="color:#92400e">{{ severity_counts.medium }}</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Low</div>
+          <div class="kpi-value" style="color:#3f4a2b">{{ severity_counts.low }}</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Info</div>
+          <div class="kpi-value" style="color:#475569">{{ severity_counts.info }}</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. ASSESSMENT SCOPE AND OBJECTIVES -->
+    <section id="sec-4">
+      <h2 class="sec-title"><span class="sec-num">4.</span>Assessment Scope and Objectives</h2>
+      <table class="data">
+        <tr>
+          <th style="width:28%">Target Name</th>
+          <td>{{ target.name }}</td>
+        </tr>
+        <tr>
+          <th>Base URL</th>
+          <td class="mono">{{ target.base_url }}</td>
+        </tr>
+        <tr>
+          <th>Allowed Hosts (Scope Lock)</th>
+          <td class="mono">{{ target.allowed_hosts | join(", ") if target.allowed_hosts else "None" }}</td>
+        </tr>
+        <tr>
+          <th>Authorization Confirmation</th>
+          <td>
+            {{ "Confirmed" if target.authorized_confirmed else "Not confirmed" }}
+            {% if target.authorized_at %}({{ target.authorized_at }}){% endif %}
+          </td>
+        </tr>
+        <tr>
+          <th>Endpoints Covered</th>
+          <td>
+            Total: <strong>{{ scope_summary.endpoints_total }}</strong>
+            &mdash; Manual/Spec: {{ scope_summary.endpoint_sources.spec }},
+            Postman: {{ scope_summary.endpoint_sources.postman }},
+            HAR: {{ scope_summary.endpoint_sources.har }},
+            Discovered: {{ scope_summary.endpoint_sources.discovered }},
+            GraphQL operations: {{ scope_summary.graphql_count }}
+          </td>
+        </tr>
+        <tr>
+          <th>Checks Selected</th>
+          <td class="mono">{{ methodology.checks }}</td>
+        </tr>
+        <tr>
+          <th>Explicitly Out of Scope</th>
+          <td>
+            <ul>
+              {% for item in scope_summary.out_of_scope %}
+              <li>{{ item }}</li>
+              {% endfor %}
+            </ul>
+          </td>
+        </tr>
+      </table>
+    </section>
+
+    <!-- 5. ASSESSMENT METHODOLOGY -->
+    <section id="sec-5">
+      <h2 class="sec-title"><span class="sec-num">5.</span>Assessment Methodology</h2>
+      <p>
+        Marma performed an <strong>automated API security assessment</strong> against the authorized
+        target using scope-locked HTTP requests (<span class="mono">allowed_hosts</span> enforcement),
+        a global rate ceiling of <strong>{{ methodology.rate_limit_rps }} req/s</strong>
+        (delay: {{ methodology.delay_ms }} ms), and automated secret redaction on captured evidence.
+        This automated scan complements&mdash;but does not replace&mdash;manual penetration testing.
+      </p>
+      <table class="data">
+        <thead>
+          <tr>
+            <th>Check ID</th>
+            <th>Check Name</th>
+            <th>OWASP API Category</th>
+            <th>Intrusive</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for chk in methodology.check_categories %}
+          <tr>
+            <td class="mono">{{ chk.id }}</td>
+            <td>{{ chk.name }}</td>
+            <td class="mono">{{ chk.owasp }}</td>
+            <td>{{ "Yes" if chk.intrusive else "No" }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </section>
+
+    <!-- 6. ASSESSMENT SUMMARY AND SECURITY POSTURE -->
+    <section id="sec-6" class="avoid-break">
+      <h2 class="sec-title"><span class="sec-num">6.</span>Assessment Summary and Security Posture</h2>
+      <p>
+        Security Scorecard Grade: <strong>{{ scorecard.grade }}</strong>
+        (Score: <strong>{{ scorecard.score }}/100</strong>, Open Findings: {{ scorecard.open_findings }},
+        Total Deductions: -{{ scorecard.deductions.total }} pts).
+        Check Execution Totals &mdash; Passed: {{ totals.passed }}, Findings: {{ totals.finding }},
+        Skipped: {{ totals.skipped }}, Failed: {{ totals.failed }}.
+      </p>
+      <table class="data">
+        <thead>
+          <tr>
+            <th style="width:18%">Severity</th>
+            <th class="num" style="width:10%">Count</th>
+            <th>Distribution</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in severity_chart %}
+          <tr>
+            <td><strong>{{ row.label }}</strong></td>
+            <td class="mono num">{{ row.count }}</td>
+            <td>
+              <div class="bar-track">
+                <div class="bar-fill" style="width: {{ row.pct }}%; background: {{ row.color }};"></div>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </section>
+
+    <!-- 7. RISK RATING METHODOLOGY -->
+    <section id="sec-7" class="avoid-break">
+      <h2 class="sec-title"><span class="sec-num">7.</span>Risk Rating Methodology</h2>
+      <table class="data">
+        <thead>
+          <tr>
+            <th style="width:18%">Severity</th>
+            <th>Definition</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><span class="badge sev-critical">Critical</span></td><td>Direct, unauthenticated or high-impact compromise (e.g. authentication bypass, full account/tenant takeover).</td></tr>
+          <tr><td><span class="badge sev-high">High</span></td><td>Significant unauthorized data exposure or privilege escalation affecting sensitive API resources.</td></tr>
+          <tr><td><span class="badge sev-medium">Medium</span></td><td>Security control weakness or misconfiguration that increases attack surface or weakens defense-in-depth.</td></tr>
+          <tr><td><span class="badge sev-low">Low</span></td><td>Minor hardening gap or informational exposure with limited direct exploitability.</td></tr>
+          <tr><td><span class="badge sev-info">Info</span></td><td>Observation or best-practice note without immediate vulnerability impact.</td></tr>
+        </tbody>
+      </table>
+      <p class="muted">
+        <strong>Confidence Levels:</strong>
+        <strong>High</strong> = deterministic response proof observed;
+        <strong>Medium</strong> = strong behavioral signal requiring developer review;
+        <strong>Low</strong> = heuristic indicator that requires manual verification.
+      </p>
+    </section>
+
+    <!-- 8. DETAILED VULNERABILITY FINDINGS -->
+    <section id="sec-8">
+      <h2 class="sec-title"><span class="sec-num">8.</span>Detailed Vulnerability Findings</h2>
+      {% if not findings %}
+        <div class="callout">No vulnerabilities identified in this assessment.</div>
+      {% else %}
+        {% for f in findings %}
+        <div class="finding-card">
+          <div class="finding-head">
+            <span class="badge sev-{{ f.severity }}">{{ f.severity }}</span>
+            <span class="mono muted" style="margin-left:6px;">[{{ f.short_id }}]</span>
+            <strong style="font-size:13px; margin-left:6px;">{{ f.title }}</strong>
+          </div>
+          <table class="data">
+            <tr>
+              <th style="width:24%">Finding ID</th>
+              <td class="mono">{{ f.id }}</td>
+              <th style="width:20%">Status / Retest</th>
+              <td>{{ f.status }} / {{ f.retest_status }}</td>
+            </tr>
+            <tr>
+              <th>Severity / Confidence</th>
+              <td>{{ f.severity | upper }} / {{ f.confidence }}</td>
+              <th>CVSS</th>
+              <td>{{ f.cvss }}</td>
+            </tr>
+            <tr>
+              <th>OWASP API / CWE</th>
+              <td class="mono">{{ f.owasp_category or "Not mapped" }} / {{ f.cwe or "Not mapped" }}</td>
+              <th>Affected Endpoint</th>
+              <td class="mono">{{ f.affected_method }} {{ f.affected_endpoint }}</td>
+            </tr>
+          </table>
+
+          <p class="pre-line"><strong>Description:</strong> {{ f.description or "N/A" }}</p>
+          <p>
+            <strong>Technical Details:</strong> Check <span class="mono">{{ f.check_id }}</span>,
+            Confidence: {{ f.confidence }}, Fingerprint: <span class="mono">{{ f.fingerprint }}</span>.
+          </p>
+          <p><strong>Technical Impact:</strong> {{ f.impact or "See description above." }}</p>
+          <p>
+            <strong>Business Impact:</strong>
+            {% if f.severity in ["critical", "high"] %}
+              Exposure of protected API data or privileged actions may lead to unauthorized access,
+              compliance exposure, and operational disruption.
+            {% else %}
+              Weakens defense-in-depth posture and increases risk if chained with other weaknesses.
+            {% endif %}
+          </p>
+          <p class="pre-line"><strong>Remediation:</strong> {{ f.remediation or "Apply least-privilege validation and strict input/header controls." }}</p>
+
+          <p><strong>Reproduction Steps:</strong></p>
+          <ol>
+            {% for step in f.reproduction_steps %}
+            <li>{{ step }}</li>
+            {% endfor %}
+          </ol>
+
+          {% if f.references %}
+          <p><strong>References:</strong></p>
+          <ul>
+            {% for ref in f.references %}
+            <li class="mono">{{ ref }}</li>
+            {% endfor %}
+          </ul>
+          {% endif %}
+
+          {% if f.ai_patch_review %}
+          <div class="callout" style="margin-top:8px;">
+            <strong>AI Patch Transparency Note:</strong> {{ f.ai_patch_review }}
+          </div>
+          {% endif %}
+
+          {% if f.evidence %}
+          <p><strong>Sanitized Evidence ({{ f.evidence | length }}):</strong></p>
+          {% for ev in f.evidence %}
+          <pre>{% if ev.note %}# {{ ev.note }}
+{% endif %}{{ ev.request_method }} {{ ev.request_url }}{% if ev.response_status is not none %} -> HTTP {{ ev.response_status }} ({{ ev.response_time_ms or 0 }} ms){% endif %}{% if ev.response_body %}
+{{ ev.response_body[:400] }}{% endif %}</pre>
+          {% endfor %}
+          {% endif %}
+        </div>
+        {% endfor %}
+      {% endif %}
+    </section>
+
+    <!-- 9. BUSINESS AND TECHNICAL IMPACT ANALYSIS -->
+    <section id="sec-9">
+      <h2 class="sec-title"><span class="sec-num">9.</span>Business and Technical Impact Analysis</h2>
+      {% if not impact_tiers %}
+        <p>No active vulnerability tiers were observed in this scan.</p>
+      {% else %}
+        <table class="data">
+          <thead>
+            <tr>
+              <th style="width:16%">Severity Tier</th>
+              <th class="num" style="width:10%">Count</th>
+              <th>Business &amp; Technical Impact Summary</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for tier in impact_tiers %}
+            <tr>
+              <td><span class="badge sev-{{ tier.severity }}">{{ tier.label }}</span></td>
+              <td class="mono num">{{ tier.count }}</td>
+              <td>{{ tier.summary }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      {% endif %}
+    </section>
+
+    <!-- 10. REMEDIATION RECOMMENDATIONS -->
+    <section id="sec-10">
+      <h2 class="sec-title"><span class="sec-num">10.</span>Remediation Recommendations</h2>
+      {% if not remediation_groups %}
+        <p>No remediation actions required.</p>
+      {% else %}
+        <table class="data">
+          <thead>
+            <tr>
+              <th>Check Category</th>
+              <th>OWASP</th>
+              <th>Affected IDs</th>
+              <th>Consolidated Recommendation</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for grp in remediation_groups %}
+            <tr>
+              <td class="mono">{{ grp.check_id }}</td>
+              <td class="mono">{{ grp.owasp }}</td>
+              <td class="mono">{{ grp.finding_ids | join(", ") }}</td>
+              <td>{{ grp.remediation }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      {% endif %}
+    </section>
+
+    <!-- 11. REMEDIATION PRIORITY MATRIX -->
+    <section id="sec-11" class="avoid-break">
+      <h2 class="sec-title"><span class="sec-num">11.</span>Remediation Priority Matrix</h2>
+      <table class="data">
+        <thead>
+          <tr>
+            <th style="width:16%">Severity</th>
+            <th class="num" style="width:10%">Findings</th>
+            <th style="width:26%">Recommended Fix Window</th>
+            <th>Affected Check Categories</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in priority_matrix %}
+          <tr>
+            <td><span class="badge sev-{{ row.severity }}">{{ row.label }}</span></td>
+            <td class="mono num">{{ row.count }}</td>
+            <td>{{ row.window }}</td>
+            <td class="mono">{{ row.checks | join(", ") if row.checks else "None" }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </section>
+
+    <!-- 12. RETEST AND VALIDATION STATUS -->
+    <section id="sec-12" class="avoid-break">
+      <h2 class="sec-title"><span class="sec-num">12.</span>Retest and Validation Status</h2>
+      {% if not retest.performed %}
+        <p>{{ retest.message }}</p>
+      {% else %}
+        <p>
+          Compared against subsequent completed scan <span class="mono">{{ retest.retest_scan_id }}</span>
+          ({{ retest.retest_date }}):
+          <strong>{{ retest.fixed_count }}</strong> Fixed,
+          <strong>{{ retest.still_open_count }}</strong> Still Open,
+          <strong>{{ retest.new_count }}</strong> New.
+        </p>
+      {% endif %}
+    </section>
+
+    <!-- 13. CONCLUSION -->
+    <section id="sec-13" class="avoid-break">
+      <h2 class="sec-title"><span class="sec-num">13.</span>Conclusion</h2>
+      <p>
+        This automated assessment of <strong>{{ target.name }}</strong> resulted in a Security
+        Scorecard grade of <strong>{{ scorecard.grade }}</strong> ({{ scorecard.score }}/100)
+        across {{ findings | length }} recorded finding(s).
+        {% if findings %}
+          Prioritize resolving Critical and High findings first, then re-run Marma to verify
+          remediation via fingerprint comparison.
+        {% else %}
+          Maintain current security controls and re-scan after significant API changes.
+        {% endif %}
+      </p>
+    </section>
+
+    <!-- 14. ASSESSMENT LIMITATIONS AND ASSUMPTIONS -->
+    <section id="sec-14">
+      <h2 class="sec-title"><span class="sec-num">14.</span>Assessment Limitations and Assumptions</h2>
+      <ul>
+        <li>This report reflects an <strong>automated</strong> API security assessment and is not a substitute for manual penetration testing or code review.</li>
+        <li>Requests were strictly constrained to <span class="mono">allowed_hosts</span> and rate-limited; no destructive exploitation was performed beyond configured non-destructive check probes.</li>
+      </ul>
+      <h3>Skipped Checks ({{ skipped_checks | length }})</h3>
+      {% if not skipped_checks %}
+        <p class="muted">No checks were skipped during this scan.</p>
+      {% else %}
+        <table class="data">
+          <thead>
+            <tr>
+              <th style="width:22%">Check ID</th>
+              <th style="width:36%">Skip Reason</th>
+              <th>What You Need to Enable This Check</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for sk in skipped_checks %}
+            <tr>
+              <td class="mono">{{ sk.check_id }}</td>
+              <td>{{ sk.skip_reason or "Requirements not met" }}</td>
+              <td>{{ sk.enable_hint }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      {% endif %}
+    </section>
+
+    <!-- 15. TECHNICAL APPENDIX AND EVIDENCE REFERENCES -->
+    <section id="sec-15">
+      <h2 class="sec-title"><span class="sec-num">15.</span>Technical Appendix and Evidence References</h2>
+      {% if not findings %}
+        <p class="muted">No raw evidence artifacts were recorded because no vulnerabilities were detected.</p>
+      {% else %}
+        {% for f in findings %}
+          {% if f.evidence %}
+          <div class="avoid-break" style="margin-bottom:12px;">
+            <h3>[{{ f.short_id }}] {{ f.title }}</h3>
+            {% for ev in f.evidence %}
+            <pre>{{ ev.request_method }} {{ ev.request_url }} HTTP/1.1
+{% for k, v in ev.request_headers.items() %}{{ k }}: {{ v }}
+{% endfor %}{% if ev.request_body %}
+{{ ev.request_body }}{% endif %}</pre>
+            {% if ev.response_status is not none %}
+            <pre>HTTP {{ ev.response_status }} ({{ ev.response_time_ms or 0 }} ms)
+{% if ev.response_body %}{{ ev.response_body }}{% endif %}</pre>
+            {% endif %}
+            {% endfor %}
+          </div>
+          {% endif %}
+        {% endfor %}
+      {% endif %}
+
+      {% if include_compliance %}
+      <div class="avoid-break" style="margin-top:16px;">
+        <h3>Compliance Relevance (Guidance Only)</h3>
+        <div class="callout">{{ compliance_disclaimer }}</div>
+        {% if compliance_appendix %}
+        <table class="data">
+          <thead>
+            <tr>
+              <th>Compliance Guidance Note</th>
+              <th class="num" style="width:12%">Findings</th>
+              <th>Related Findings</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in compliance_appendix %}
+            <tr>
+              <td>{{ item.note }}</td>
+              <td class="mono num">{{ item.findings | length }}</td>
+              <td>{{ item.findings | map(attribute='title') | join(', ') }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        {% endif %}
+      </div>
+      {% endif %}
+    </section>
+  </body>
+</html>

@@ -1,0 +1,38 @@
+{
+  "openapi": "3.0.3",
+  "info": { "title": "Circular Ref Fixture", "version": "1.0.0" },
+  "paths": {
+    "/nodes": {
+      "get": {
+        "summary": "List tree nodes",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Node" }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Node": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "child": { "$ref": "#/components/schemas/Child" }
+        }
+      },
+      "Child": {
+        "type": "object",
+        "properties": {
+          "parent": { "$ref": "#/components/schemas/Node" }
+        }
+      }
+    }
+  }
+}

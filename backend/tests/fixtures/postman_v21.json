@@ -1,0 +1,83 @@
+{
+  "info": {
+    "name": "Marma Postman Fixture",
+    "_postman_id": "11111111-2222-3333-4444-555555555555",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "https://postman.example.test" }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      { "key": "token", "value": "fake-postman-secret-token-xyz", "type": "string" }
+    ]
+  },
+  "item": [
+    {
+      "name": "Users Folder",
+      "item": [
+        {
+          "name": "Nested Admin",
+          "item": [
+            {
+              "name": "Get User",
+              "request": {
+                "method": "GET",
+                "header": [
+                  { "key": "X-API-Key", "value": "fake-postman-header-key-123" }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/users/:id?role=user&token=fake-postman-query-tok",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "users", ":id"],
+                  "query": [
+                    { "key": "role", "value": "user" },
+                    { "key": "token", "value": "fake-postman-query-tok" }
+                  ],
+                  "variable": [
+                    { "key": "id", "value": "42" }
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Create User",
+              "request": {
+                "method": "POST",
+                "url": "{{baseUrl}}/api/users",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"email\": \"alice@example.test\", \"name\": \"Alice\"}"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "Public Health",
+          "request": {
+            "method": "GET",
+            "auth": { "type": "noauth" },
+            "url": "{{baseUrl}}/health"
+          }
+        },
+        {
+          "name": "Form Login",
+          "request": {
+            "method": "POST",
+            "auth": { "type": "noauth" },
+            "url": "{{baseUrl}}/login",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                { "key": "username", "value": "alice" },
+                { "key": "password", "value": "fake-form-password-abc" }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

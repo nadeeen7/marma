@@ -1,0 +1,307 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import 'shadcn/tailwind.css';
+@import '@fontsource-variable/geist';
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --font-heading: var(--font-sans);
+  --font-sans: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-mono:
+    'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono',
+    'Courier New', monospace;
+
+  /* Core semantic colors */
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-surface-elevated: var(--surface-elevated);
+  --color-surface-recessed: var(--surface-recessed);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+
+  /* Marma severity design tokens (defined once, reused everywhere) */
+  --color-severity-critical: var(--severity-critical);
+  --color-severity-critical-bg: var(--severity-critical-bg);
+  --color-severity-critical-border: var(--severity-critical-border);
+  --color-severity-high: var(--severity-high);
+  --color-severity-high-bg: var(--severity-high-bg);
+  --color-severity-high-border: var(--severity-high-border);
+  --color-severity-medium: var(--severity-medium);
+  --color-severity-medium-bg: var(--severity-medium-bg);
+  --color-severity-medium-border: var(--severity-medium-border);
+  --color-severity-low: var(--severity-low);
+  --color-severity-low-bg: var(--severity-low-bg);
+  --color-severity-low-border: var(--severity-low-border);
+  --color-severity-info: var(--severity-info);
+  --color-severity-info-bg: var(--severity-info-bg);
+  --color-severity-info-border: var(--severity-info-border);
+
+  /* Marma status design tokens */
+  --color-status-success: var(--status-success);
+  --color-status-success-bg: var(--status-success-bg);
+  --color-status-success-border: var(--status-success-border);
+  --color-status-warning: var(--status-warning);
+  --color-status-warning-bg: var(--status-warning-bg);
+  --color-status-warning-border: var(--status-warning-border);
+  --color-status-danger: var(--status-danger);
+  --color-status-danger-bg: var(--status-danger-bg);
+  --color-status-danger-border: var(--status-danger-border);
+  --color-status-neutral: var(--status-neutral);
+  --color-status-neutral-bg: var(--status-neutral-bg);
+  --color-status-neutral-border: var(--status-neutral-border);
+  --color-status-active: var(--status-active);
+  --color-status-active-bg: var(--status-active-bg);
+  --color-status-active-border: var(--status-active-border);
+
+  /* Consistent border-radius scale */
+  --radius-sm: calc(var(--radius) * 0.5);
+  --radius-md: calc(var(--radius) * 0.75);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.5);
+  --radius-2xl: calc(var(--radius) * 2);
+
+  /* Elevation shadows */
+  --shadow-card: var(--card-shadow);
+  --shadow-card-hover: var(--card-shadow-hover);
+}
+
+:root {
+  --bg: #f5f4f0;
+  --surface-1: #ffffff;
+  --surface-2: #edebe4;
+  --text-primary: #151515;
+  --text-muted: #6b6b66;
+  --accent-brand: #365cf5;
+  --accent-hover: #2847d1;
+  --secondary-olive: #7d8b5e;
+
+  --background: var(--bg);
+  --foreground: var(--text-primary);
+  --card: var(--surface-1);
+  --card-foreground: var(--text-primary);
+  --surface-elevated: var(--surface-2);
+  --surface-recessed: var(--surface-2);
+  --popover: var(--surface-1);
+  --popover-foreground: var(--text-primary);
+  --primary: var(--accent-brand);
+  --primary-foreground: #ffffff;
+  --secondary: var(--surface-2);
+  --secondary-foreground: var(--text-primary);
+  --muted: var(--surface-2);
+  --muted-foreground: var(--text-muted);
+  --accent: var(--surface-2);
+  --accent-foreground: var(--text-primary);
+  --destructive: #b3261e;
+  --border: #dddad1;
+  --input: #dddad1;
+  --ring: var(--accent-brand);
+  --chart-1: #b3261e;
+  --chart-2: #c9702e;
+  --chart-3: #b8860b;
+  --chart-4: #6e8fae;
+  --chart-5: #7d8b5e;
+  --radius: 0.5rem;
+  color-scheme: light;
+  --sidebar: #edebe4;
+  --sidebar-foreground: var(--text-primary);
+  --sidebar-primary: var(--accent-brand);
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: rgba(54, 92, 245, 0.12);
+  --sidebar-accent-foreground: var(--text-primary);
+  --sidebar-border: #dddad1;
+  --sidebar-ring: var(--accent-brand);
+  --card-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+  --card-shadow-hover: 0 2px 8px rgba(0, 0, 0, 0.1);
+
+  /* Severity tokens (Light — exact hues with 15% tint fill) */
+  --severity-critical: #b3261e;
+  --severity-critical-bg: rgba(179, 38, 30, 0.15);
+  --severity-critical-border: #b3261e;
+  --severity-high: #c9702e;
+  --severity-high-bg: rgba(201, 112, 46, 0.15);
+  --severity-high-border: #c9702e;
+  --severity-medium: #b8860b;
+  --severity-medium-bg: rgba(184, 134, 11, 0.15);
+  --severity-medium-border: #b8860b;
+  --severity-low: #6e8fae;
+  --severity-low-bg: rgba(110, 143, 174, 0.15);
+  --severity-low-border: #6e8fae;
+  --severity-info: #7d8b5e;
+  --severity-info-bg: rgba(125, 139, 94, 0.15);
+  --severity-info-border: #7d8b5e;
+
+  /* Status tokens (Light — 15% tint fill + solid border) */
+  --status-success: #5a6b3c;
+  --status-success-bg: rgba(125, 139, 94, 0.15);
+  --status-success-border: #7d8b5e;
+  --status-warning: #b8860b;
+  --status-warning-bg: rgba(184, 134, 11, 0.15);
+  --status-warning-border: #b8860b;
+  --status-danger: #b3261e;
+  --status-danger-bg: rgba(179, 38, 30, 0.15);
+  --status-danger-border: #b3261e;
+  --status-neutral: #6b6b66;
+  --status-neutral-bg: rgba(107, 107, 102, 0.15);
+  --status-neutral-border: #6b6b66;
+  --status-active: #365cf5;
+  --status-active-bg: rgba(54, 92, 245, 0.15);
+  --status-active-border: #365cf5;
+}
+
+.dark {
+  color-scheme: dark;
+  --bg: #050506;
+  --surface-1: #0e0f10;
+  --surface-2: #17181a;
+  --text-primary: #f2f1ed;
+  --text-muted: #9a9a93;
+  --accent-brand: #d9a53a;
+  --accent-hover: #c5922c;
+  --secondary-olive: #7d8b5e;
+
+  --background: var(--bg);
+  --foreground: var(--text-primary);
+  --card: var(--surface-1);
+  --card-foreground: var(--text-primary);
+  --surface-elevated: var(--surface-2);
+  --surface-recessed: var(--surface-2);
+  --popover: var(--surface-1);
+  --popover-foreground: var(--text-primary);
+  --primary: var(--accent-brand);
+  --primary-foreground: #050506;
+  --secondary: var(--secondary-olive);
+  --secondary-foreground: #050506;
+  --muted: var(--surface-2);
+  --muted-foreground: var(--text-muted);
+  --accent: var(--surface-2);
+  --accent-foreground: var(--text-primary);
+  --destructive: #b3261e;
+  --border: #26272a;
+  --input: #26272a;
+  --ring: var(--accent-brand);
+  --chart-1: #b3261e;
+  --chart-2: #c9702e;
+  --chart-3: #d9a53a;
+  --chart-4: #6e8fae;
+  --chart-5: #7d8b5e;
+  --sidebar: #0e0f10;
+  --sidebar-foreground: var(--text-primary);
+  --sidebar-primary: var(--accent-brand);
+  --sidebar-primary-foreground: #050506;
+  --sidebar-accent: rgba(125, 139, 94, 0.18);
+  --sidebar-accent-foreground: var(--text-primary);
+  --sidebar-border: #26272a;
+  --sidebar-ring: var(--accent-brand);
+  --card-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --card-shadow-hover: 0 2px 8px rgba(0, 0, 0, 0.4);
+
+  /* Severity tokens (Dark — exact hues, lightness tuned for contrast) */
+  --severity-critical: #e05a52;
+  --severity-critical-bg: rgba(179, 38, 30, 0.15);
+  --severity-critical-border: #b3261e;
+  --severity-high: #d98242;
+  --severity-high-bg: rgba(201, 112, 46, 0.15);
+  --severity-high-border: #c9702e;
+  --severity-medium: #d9a53a;
+  --severity-medium-bg: rgba(217, 165, 58, 0.15);
+  --severity-medium-border: #d9a53a;
+  --severity-low: #88a7c4;
+  --severity-low-bg: rgba(110, 143, 174, 0.15);
+  --severity-low-border: #6e8fae;
+  --severity-info: #93a371;
+  --severity-info-bg: rgba(125, 139, 94, 0.15);
+  --severity-info-border: #7d8b5e;
+
+  /* Status tokens (Dark — 15% tint fill + solid border) */
+  --status-success: #93a371;
+  --status-success-bg: rgba(125, 139, 94, 0.15);
+  --status-success-border: #7d8b5e;
+  --status-warning: #d9a53a;
+  --status-warning-bg: rgba(217, 165, 58, 0.15);
+  --status-warning-border: #d9a53a;
+  --status-danger: #e05a52;
+  --status-danger-bg: rgba(179, 38, 30, 0.15);
+  --status-danger-border: #b3261e;
+  --status-neutral: #9a9a93;
+  --status-neutral-bg: rgba(154, 154, 147, 0.15);
+  --status-neutral-border: #9a9a93;
+  --status-active: #d9a53a;
+  --status-active-bg: rgba(217, 165, 58, 0.15);
+  --status-active-border: #d9a53a;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+  }
+  html {
+    @apply font-sans;
+  }
+  code,
+  pre,
+  kbd,
+  samp {
+    @apply font-mono;
+  }
+}
+
+/* ReactFlow theme integration for Attack Chain Graph */
+.react-flow__controls {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 4px !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+.react-flow__controls .react-flow__controls-button {
+  width: 28px !important;
+  height: 28px !important;
+  border-radius: 8px !important;
+  background-color: var(--surface-1) !important;
+  border: 1px solid var(--border) !important;
+  color: var(--text-primary) !important;
+  fill: var(--text-primary) !important;
+  box-shadow: var(--card-shadow) !important;
+  transition: background-color 150ms ease !important;
+}
+
+.react-flow__controls .react-flow__controls-button:hover {
+  background-color: var(--surface-2) !important;
+}
+
+.react-flow__controls-button svg {
+  fill: currentColor;
+}

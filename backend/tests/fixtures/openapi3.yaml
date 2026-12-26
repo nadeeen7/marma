@@ -1,0 +1,47 @@
+openapi: "3.1.0"
+info:
+  title: Marma YAML Fixture
+  version: "1.0.0"
+servers:
+  - url: https://yaml.example.test
+security:
+  - jwtAuth: []
+paths:
+  /public/status:
+    get:
+      summary: Public status
+      security: []
+      responses:
+        "200":
+          description: OK
+  /orders/{orderId}:
+    parameters:
+      - name: orderId
+        in: path
+        required: true
+        schema:
+          type: string
+    get:
+      summary: Get order
+      deprecated: true
+      responses:
+        "200":
+          description: Order detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Order"
+components:
+  securitySchemes:
+    jwtAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    Order:
+      type: object
+      properties:
+        orderId:
+          type: string
+        total:
+          type: number

@@ -1,0 +1,68 @@
+# Expected vulnerability ground truth for local Phase 10 test labs.
+# Each target defines its local URL, scope-locked allowed_hosts, endpoints,
+# and expected check outcomes (expected: true = vulnerability expected, false = should NOT trigger).
+
+targets:
+  vampi:
+    name: "VAmPI (erev0s/vampi)"
+    base_url: "http://127.0.0.1:5000"
+    allowed_hosts:
+      - "127.0.0.1"
+      - "localhost"
+    setup_get: "/createdb"
+    endpoints:
+      - { method: "GET", path: "/users/v1", requires_auth: false }
+      - { method: "GET", path: "/users/v1/_debug", requires_auth: false }
+      - { method: "GET", path: "/users/v1/{username}", requires_auth: true }
+      - { method: "PUT", path: "/users/v1/{username}/email", requires_auth: true }
+      - { method: "PUT", path: "/users/v1/{username}/password", requires_auth: true }
+      - { method: "POST", path: "/users/v1/register", requires_auth: false }
+      - { method: "POST", path: "/users/v1/login", requires_auth: false }
+      - { method: "GET", path: "/books/v1", requires_auth: false }
+      - { method: "POST", path: "/books/v1", requires_auth: true }
+      - { method: "GET", path: "/books/v1/{book}", requires_auth: true }
+    expectations:
+      - { check_id: "bola", endpoint: "/books/v1/{book}", expected: true, notes: "Users can access other users' private book secrets" }
+      - { check_id: "excessive_data_exposure", endpoint: "/users/v1/_debug", expected: true, notes: "Debug endpoint dumps user password/internal fields" }
+      - { check_id: "mass_assignment", endpoint: "/users/v1/register", expected: true, notes: "Extra admin/role fields bind to user model" }
+      - { check_id: "rate_limit", endpoint: "/users/v1/login", expected: true, notes: "No rate limiting on login endpoint" }
+      - { check_id: "security_headers", endpoint: "/users/v1", expected: true, notes: "Missing security headers on Flask dev app" }
+      - { check_id: "auth_missing", endpoint: "/users/v1", expected: false, notes: "Public directory listing by design" }
+
+  dvga:
+    name: "DVGA (dolevf/dvga)"
+    base_url: "http://127.0.0.1:5013"
+    allowed_hosts:
+      - "127.0.0.1"
+      - "localhost"
+    endpoints:
+      - { method: "GET", path: "/", requires_auth: false }
+      - { method: "POST", path: "/graphql", requires_auth: false }
+      - { method: "GET", path: "/graphiql", requires_auth: false }
+    expectations:
+      - { check_id: "security_headers", endpoint: "/", expected: true, notes: "Missing HSTS/CSP/X-Frame-Options headers" }
+      - { check_id: "cors", endpoint: "/", expected: false, notes: "Standard same-origin default unless configured permissive" }
+      - { check_id: "rate_limit", endpoint: "/graphql", expected: true, notes: "No query rate limiting on GraphQL endpoint" }
+      - { check_id: "verbose_errors", endpoint: "/graphql", expected: true, notes: "GraphQL returns verbose debug/stack errors" }
+
+  crapi:
+    name: "OWASP crAPI"
+    base_url: "http://127.0.0.1:8888"
+    allowed_hosts:
+      - "127.0.0.1"
+      - "localhost"
+    endpoints:
+      - { method: "GET", path: "/", requires_auth: false }
+      - { method: "POST", path: "/identity/api/auth/signup", requires_auth: false }
+      - { method: "POST", path: "/identity/api/auth/login", requires_auth: false }
+      - { method: "GET", path: "/identity/api/v2/user/dashboard", requires_auth: true }
+      - { method: "GET", path: "/identity/api/v2/vehicle/vehicles", requires_auth: true }
+      - { method: "GET", path: "/workshop/api/shop/orders/{id}", requires_auth: true }
+      - { method: "POST", path: "/workshop/api/shop/orders", requires_auth: true }
+      - { method: "GET", path: "/community/api/v2/community/posts/recent", requires_auth: false }
+    expectations:
+      - { check_id: "bola", endpoint: "/workshop/api/shop/orders/{id}", expected: true, notes: "Order IDs accessible across users" }
+      - { check_id: "excessive_data_exposure", endpoint: "/community/api/v2/community/posts/recent", expected: true, notes: "Posts leak author email/vehicle details" }
+      - { check_id: "rate_limit", endpoint: "/identity/api/auth/login", expected: true, notes: "No login/OTP rate limiting" }
+      - { check_id: "jwt_checks", endpoint: "/identity/api/v2/user/dashboard", expected: true, notes: "JWT validation weaknesses (alg/expiry)" }
+      - { check_id: "security_headers", endpoint: "/", expected: true, notes: "Missing strict security headers" }

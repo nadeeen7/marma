@@ -1,0 +1,55 @@
+# Dependencies
+node_modules/
+frontend/node_modules/
+
+# Python virtual environments & caches
+venv/
+.venv/
+backend/venv/
+backend/.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Environment files
+.env
+.env.local
+.env.production
+.env.*.local
+.env.*
+!.env.example
+
+# Generated reports
+reports/*
+!reports/.gitkeep
+backend/reports/*
+!backend/reports/.gitkeep
+
+# Local runtime preferences
+backend/.marma-prefs.json
+
+# Build outputs & test artifacts
+frontend/dist/
+frontend/dist-ssr/
+frontend/test-results/
+frontend/playwright-report/
+
+# Local databases, dumps & logs
+*.log
+*.sqlite
+*.sqlite3
+*.db
+*.dump
+
+# Legacy V1 project (preserved locally, excluded from V2 repository)
+api-security-toolkit/
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

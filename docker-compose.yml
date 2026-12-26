@@ -1,0 +1,112 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: marma-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-marma}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-marma}
+      POSTGRES_DB: ${POSTGRES_DB:-marma}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - marma_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-marma} -d ${POSTGRES_DB:-marma}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 5s
+
+  # ---------------------------------------------------------------------------
+  # Phase 10: Local Vulnerable API Test Lab (requires Docker Desktop)
+  # Start with: docker compose --profile lab up -d
+  # ---------------------------------------------------------------------------
+  vampi:
+    profiles: ["lab"]
+    image: erev0s/vampi:latest
+    container_name: marma-lab-vampi
+    environment:
+      vulnerable: "1"
+      tokentimetolive: "18000"
+    ports:
+      - "127.0.0.1:5000:5000"
+
+  dvga:
+    profiles: ["lab"]
+    image: dolevf/dvga:latest
+    container_name: marma-lab-dvga
+    environment:
+      WEB_HOST: "0.0.0.0"
+    ports:
+      - "127.0.0.1:5013:5013"
+
+  crapi-web:
+    profiles: ["lab"]
+    image: crapi/crapi-web:latest
+    container_name: marma-lab-crapi-web
+    environment:
+      HTTP_PROTOCOL: http
+      IDENTITY_SERVICE: crapi-identity:8080
+      WORKSHOP_SERVICE: crapi-identity:8080
+      COMMUNITY_SERVICE: crapi-identity:8080
+      CHATBOT_SERVICE: crapi-identity:8080
+      MAILHOG_WEB_SERVICE: crapi-mailhog:8025
+    ports:
+      - "127.0.0.1:8888:80"
+    depends_on:
+      - crapi-identity
+
+  crapi-identity:
+    profiles: ["lab"]
+    image: crapi/crapi-identity:latest
+    container_name: marma-lab-crapi-identity
+    environment:
+      SERVER_PORT: "8080"
+      DB_DRIVER: postgres
+      DB_HOST: crapi-db
+      DB_PORT: "5432"
+      DB_NAME: crapi
+      DB_USER: admin
+      DB_PASSWORD: crapi-local-lab-password
+      MAILHOG_HOST: crapi-mailhog
+      MAILHOG_PORT: "1025"
+      MAILHOG_DOMAIN: example.com
+      SMTP_FROM: no-reply@example.com
+      SMTP_AUTH: "false"
+      SMTP_HOST: crapi-mailhog
+      SMTP_PORT: "1025"
+      SMTP_EMAIL: no-reply@example.com
+      SMTP_PASS: ""
+      SMTP_STARTTLS: "false"
+      ENABLE_SHELL_INJECTION: "false"
+      API_GATEWAY_URL: http://crapi-web:80
+      JWKS: '{"keys":[]}'
+      TLS_ENABLED: "false"
+      TLS_KEYSTORE_TYPE: PKCS12
+      TLS_KEYSTORE: ""
+      TLS_KEYSTORE_PASSWORD: ""
+      TLS_KEY_PASSWORD: ""
+      TLS_KEY_ALIAS: ""
+    depends_on:
+      - crapi-db
+      - crapi-mailhog
+
+  crapi-db:
+    profiles: ["lab"]
+    image: postgres:14-alpine
+    container_name: marma-lab-crapi-db
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: crapi-local-lab-password
+      POSTGRES_DB: crapi
+
+  crapi-mailhog:
+    profiles: ["lab"]
+    image: mailhog/mailhog:latest
+    container_name: marma-lab-crapi-mailhog
+    ports:
+      - "127.0.0.1:8025:8025"
+
+volumes:
+  marma_postgres_data:

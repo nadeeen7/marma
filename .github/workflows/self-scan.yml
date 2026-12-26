@@ -1,0 +1,127 @@
+name: Marma Self-Scan (SARIF)
+
+on:
+  workflow_dispatch:
+  schedule:
+    # Weekly on Monday at 03:00 UTC
+    - cron: "0 3 * * 1"
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  self-scan:
+    name: Run Marma CLI scan and upload SARIF
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: marma_ci_password
+          POSTGRES_DB: marma
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U postgres"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=10
+
+    env:
+      DATABASE_URL: postgresql+psycopg://postgres:marma_ci_password@localhost:5432/marma
+      CUSTOM_TARGET_URL: ${{ vars.MARMA_SELF_SCAN_URL }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+
+      - name: Install backend dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r backend/requirements.txt
+          pip install -e ./backend
+
+      - name: Generate ephemeral CI Fernet key
+        run: |
+          KEY=$(python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())")
+          echo "::add-mask::$KEY"
+          echo "FERNET_KEY=$KEY" >> "$GITHUB_ENV"
+
+      - name: Run Alembic migrations
+        working-directory: backend
+        run: alembic upgrade head
+
+      - name: Start bundled demo API (when MARMA_SELF_SCAN_URL is unset)
+        if: ${{ env.CUSTOM_TARGET_URL == '' }}
+        run: |
+          uvicorn app:app --app-dir examples/vulnerable-demo-api --host 127.0.0.1 --port 8089 > demo-api.log 2>&1 &
+          for i in $(seq 1 20); do
+            if curl -fsS http://127.0.0.1:8089/ >/dev/null; then
+              echo "Bundled demo API is ready"
+              exit 0
+            fi
+            sleep 0.5
+          done
+          cat demo-api.log
+          exit 1
+
+      - name: Register and authorize scan target
+        working-directory: backend
+        run: |
+          TARGET_URL="${CUSTOM_TARGET_URL:-http://127.0.0.1:8089}"
+          TARGET_ID=$(TARGET_URL="$TARGET_URL" python -c "
+          import os, urllib.parse
+          from datetime import datetime, timezone
+          from app.db.models import Endpoint, Project, Target
+          from app.db.session import SessionLocal
+
+          target_url = os.environ['TARGET_URL']
+          host = urllib.parse.urlsplit(target_url).hostname or '127.0.0.1'
+          is_demo = not bool(os.environ.get('CUSTOM_TARGET_URL', '').strip())
+
+          with SessionLocal() as db:
+              project = Project(name='CI Self-Scan', description='Automated CI SARIF scan')
+              db.add(project)
+              db.flush()
+              target = Target(
+                  project_id=project.id,
+                  name='CI Target',
+                  base_url=target_url,
+                  allowed_hosts=[host],
+                  authorized_confirmed=True,
+                  authorized_at=datetime.now(timezone.utc),
+              )
+              db.add(target)
+              db.flush()
+              endpoints = [('GET', '/'), ('GET', '/users/debug'), ('POST', '/echo')] if is_demo else [('GET', '/')]
+              for method, path in endpoints:
+                  db.add(Endpoint(target_id=target.id, method=method, path=path, source='ci'))
+              db.commit()
+              print(target.id)
+          ")
+          echo "TARGET_ID=$TARGET_ID" >> "$GITHUB_ENV"
+
+      - name: Run Marma CLI scan (SARIF)
+        working-directory: backend
+        run: |
+          marma scan \
+            --target "$TARGET_ID" \
+            --checks security_headers,cors,excessive_data_exposure,verbose_errors \
+            --format sarif \
+            --out ../marma-results.sarif
+
+      - name: Upload SARIF results to GitHub Security tab
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: marma-results.sarif
+          category: marma-api-scan

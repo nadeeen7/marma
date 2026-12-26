@@ -1,0 +1,62 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "Legacy Swagger Fixture",
+    "version": "2.0.0"
+  },
+  "host": "legacy.example.test",
+  "basePath": "/api/v2",
+  "schemes": ["https"],
+  "securityDefinitions": {
+    "legacyKey": {
+      "type": "apiKey",
+      "in": "header",
+      "name": "X-Legacy-Key"
+    }
+  },
+  "security": [
+    { "legacyKey": [] }
+  ],
+  "paths": {
+    "/ping": {
+      "get": {
+        "summary": "Public ping",
+        "security": [],
+        "responses": {
+          "200": { "description": "pong" }
+        }
+      }
+    },
+    "/accounts/{id}": {
+      "parameters": [
+        { "name": "id", "in": "path", "required": true, "type": "string" }
+      ],
+      "post": {
+        "summary": "Update account",
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": { "$ref": "#/definitions/Account" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": { "$ref": "#/definitions/Account" }
+          }
+        }
+      }
+    }
+  },
+  "definitions": {
+    "Account": {
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" }
+      }
+    }
+  }
+}
